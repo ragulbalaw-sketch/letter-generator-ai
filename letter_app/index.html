@@ -98,8 +98,9 @@
   .stage .lead { color: var(--text-soft); font-size: 15px; margin-bottom: 34px; max-width: 500px; }
 
   /* ===== TYPE CARDS ===== */
-  .type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-  @media (max-width: 700px) { .type-grid { grid-template-columns: 1fr; } }
+  .type-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 18px; }
+  @media (max-width: 700px) { .type-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 480px) { .type-grid { grid-template-columns: 1fr; } }
   .type-card {
     background: var(--paper); border: 1.5px solid var(--line); border-radius: 14px;
     padding: 26px 22px; cursor: pointer; text-align: left;
@@ -219,7 +220,7 @@
   <div class="topbar">
     <div class="seal">✒️</div>
     <h1>AI Letter Generator</h1>
-    <span class="subtitle">Leave · Complaint · Request</span>
+    <span class="subtitle">7 Letter Types • AI-Powered</span>
   </div>
 
   <!-- ===== MAIN STAGE ===== -->
@@ -246,6 +247,26 @@
           <div class="icon">🖋️</div>
           <h3>Request Letter</h3>
           <p>Formally ask for something — a document, permission, resource, or favour.</p>
+        </div>
+        <div class="type-card" onclick="selectType('apology', 'Apology Letter', '🤝')">
+          <div class="icon">🤝</div>
+          <h3>Apology Letter</h3>
+          <p>Express sincere regret and seek forgiveness — personal or professional contexts.</p>
+        </div>
+        <div class="type-card" onclick="selectType('permission', 'Permission Letter', '✋')">
+          <div class="icon">✋</div>
+          <h3>Permission Letter</h3>
+          <p>Request formal approval or authorization for activities or events.</p>
+        </div>
+        <div class="type-card" onclick="selectType('appointment', 'Appointment Letter', '📅')">
+          <div class="icon">📅</div>
+          <h3>Appointment Letter</h3>
+          <p>Schedule or confirm a meeting, interview, or consultation formally.</p>
+        </div>
+        <div class="type-card" onclick="selectType('cover', 'Cover Letter', '💼')">
+          <div class="icon">💼</div>
+          <h3>Cover Letter</h3>
+          <p>Introduce yourself professionally when applying for a job or position.</p>
         </div>
       </div>
     </div>
@@ -334,14 +355,38 @@ const TIPS = {
     "Say exactly what you're asking for, early in the letter.",
     "A short reason for the request makes it more convincing.",
     "Mention any deadline, if you have one."
+  ],
+  apology: [
+    "Be specific about what you're apologizing for — vague isn't convincing.",
+    "Show understanding of how your actions affected the other person.",
+    "End with a concrete commitment to do better."
+  ],
+  permission: [
+    "Clearly state what permission or approval you're requesting.",
+    "Explain the purpose and duration (if applicable).",
+    "Mention if you need approval by a specific date."
+  ],
+  appointment: [
+    "Clearly propose a date and time, or ask for available slots.",
+    "Mention the purpose of the appointment in one line.",
+    "Offer flexibility or alternatives if possible."
+  ],
+  cover: [
+    "Open with the specific position you're applying for.",
+    "Highlight 1-2 relevant skills or achievements that match the role.",
+    "Express enthusiasm and keep it concise — one page is ideal."
   ]
 };
 
 const SPEECH = {
-  home: "Hi there! Pick the kind of letter you need on the left, and I'll help you write it properly.",
+  home: "Hi there! Pick the kind of letter you need, and I'll help you write it perfectly.",
   leave: "Good choice. Now just tell me what's going on — sick, personal reason, emergency — whatever it is, in your own words.",
   complaint: "Okay, let's raise this properly. Tell me what went wrong, and I'll phrase it firmly but politely.",
   request: "Sure — tell me what you're asking for and why, and I'll frame it formally.",
+  apology: "I'm glad you want to make things right. Tell me what happened, and I'll help you express your sincere apology.",
+  permission: "Got it. Tell me what you're seeking permission for, and I'll draft a respectful request.",
+  appointment: "Perfect. Tell me the details of the appointment you want to schedule or confirm.",
+  cover: "Great! Tell me about the position and your relevant experience, and I'll craft a compelling cover letter.",
   output: "Here's your letter! Copy it as-is, or hit Regenerate for a slightly different phrasing."
 };
 
@@ -436,7 +481,7 @@ function generateLetter() {
       'I hope to hear from you soon regarding this issue.'
     ]);
     signOff = 'Sincerely,';
-  } else {
+  } else if (currentType === 'request') {
     salutation = recipient ? `Dear ${recipient},` : 'Dear Sir/Madam,';
     subject = 'Request for Consideration';
     opening = pick([
@@ -450,6 +495,73 @@ function generateLetter() {
       'I appreciate your attention to this request.',
       'Thank you in advance for your support.'
     ]);
+    signOff = 'Regards,';
+  } else if (currentType === 'apology') {
+    salutation = recipient ? `Dear ${recipient},` : 'Dear Friend,';
+    subject = 'A Sincere Apology';
+    opening = pick([
+      'I am writing to express my sincere apologies for my recent actions.',
+      'I owe you an apology for what happened, and I want to make things right.',
+      'I realize now that I was wrong, and I am truly sorry.'
+    ]);
+    middle = `${description} I understand how my actions may have affected you, and I deeply regret causing you any distress or inconvenience. I am committed to ensuring this does not happen again.`;
+    closingLine = pick([
+      'I hope you can find it in your heart to forgive me.',
+      'I value our relationship and hope we can move past this.',
+      'Thank you for giving me the opportunity to apologize and make amends.'
+    ]);
+    signOff = 'With sincere regret,';
+  } else if (currentType === 'permission') {
+    salutation = recipient ? `Dear ${recipient},` : 'Respected Sir/Madam,';
+    subject = 'Request for Permission';
+    opening = pick([
+      'I am writing to request your formal permission for the following matter.',
+      'I would like to seek your approval and permission regarding the below.',
+      'This letter is to formally request permission for the following.'
+    ]);
+    middle = `${description} I assure you that all necessary precautions will be taken, and I will comply with all guidelines and requirements. I would be grateful for your favorable response.`;
+    closingLine = pick([
+      'Thank you for considering my request.',
+      'I await your positive response at the earliest.',
+      'I appreciate your time and favorable consideration.'
+    ]);
+    signOff = 'Yours sincerely,';
+  } else if (currentType === 'appointment') {
+    salutation = recipient ? `Dear ${recipient},` : 'Dear Sir/Madam,';
+    subject = 'Request for an Appointment';
+    opening = pick([
+      'I am writing to request an appointment at your earliest convenience.',
+      'I would like to schedule an appointment with you to discuss the following matter.',
+      'I would appreciate if we could arrange a meeting to discuss this.'
+    ]);
+    middle = `${description} I am flexible with my schedule and can adjust to your convenience. Please let me know the dates and times that work best for you.`;
+    closingLine = pick([
+      'I look forward to hearing from you soon.',
+      'Thank you for your time, and I look forward to meeting with you.',
+      'I appreciate your attention and look forward to our meeting.'
+    ]);
+    signOff = 'Best regards,';
+  } else if (currentType === 'cover') {
+    salutation = recipient ? `Dear ${recipient},` : 'Dear Hiring Manager,';
+    subject = 'Application for [Position Name]';
+    opening = pick([
+      'I am writing to express my strong interest in the position.',
+      'I am excited to apply for the position and believe I would be a valuable addition to your team.',
+      'I am confident that my skills and experience make me an ideal candidate for this role.'
+    ]);
+    middle = `${description} I am enthusiastic about the opportunity to contribute to your organization and am confident that my background, skills, and dedication will prove beneficial to your team.`;
+    closingLine = pick([
+      'I would welcome the opportunity to discuss how I can contribute to your organization.',
+      'Thank you for considering my application. I look forward to the opportunity to discuss this further.',
+      'I would greatly appreciate the opportunity to speak with you about this position.'
+    ]);
+    signOff = 'Sincerely,';
+  } else {
+    salutation = recipient ? `Dear ${recipient},` : 'Dear Sir/Madam,';
+    subject = 'General Letter';
+    opening = 'I am writing to you regarding the following matter.';
+    middle = `${description}`;
+    closingLine = 'Thank you for your time and consideration.';
     signOff = 'Regards,';
   }
 

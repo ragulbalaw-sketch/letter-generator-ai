@@ -1,7 +1,7 @@
 {
   "name": "AI Letter Generator",
   "short_name": "Letter AI",
-  "description": "Generate leave, complaint and request letters instantly.",
+  "description": "Generate professional letters instantly - leave, complaint, request, apology, permission, appointment, and cover letters with AI assistance.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#16233F",
